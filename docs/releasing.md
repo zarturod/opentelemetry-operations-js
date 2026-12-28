@@ -103,43 +103,17 @@ npm install
 ## Publish all packages
 
 Publish the packages via Google's **OSS Exit Gate** (replacing Wombat Dressing
-Room).
+Room) by triggering the **Release npm packages** workflow
+(`.github/workflows/release.yml`) from the **Actions** tab on `main`
+(`workflow_dispatch`). The workflow authenticates to OSS Exit Gate using GitHub
+Actions OIDC (Workload Identity Federation) — no local `gcloud auth login` or
+stored npm tokens are required.
 
-### Option 1: GitHub Actions with OIDC (recommended)
-
-Trigger the **Release npm packages** workflow (`.github/workflows/release.yml`)
-from the **Actions** tab on `main` (`workflow_dispatch`). The workflow
-authenticates to OSS Exit Gate using GitHub Actions OIDC (Workload Identity
-Federation) — no local `gcloud auth login` or stored npm tokens are required.
-
-1. Run once with `dry_run: true` (the default) to verify package detection,
-   compilation, tests, and tarball packing.
+1. Run once with `dry_run: true` (the default) to verify compilation and tests.
 2. Re-run with `dry_run: false` and the target `npm_tag` (`latest`, `next`, or
-   `beta`) to stage the unpublished packages to Artifact Registry and trigger
-   publication to npm via OSS Exit Gate.
-
-### Option 2: Manual local release
-
-Alternatively, you can publish from a local checkout using an account
-authorized as a builder/triggerer for `otel-operations-js/npm`:
-
-```bash
-gcloud auth login
-```
-
-Preview which unpublished package versions will be staged (optional):
-
-```bash
-bash scripts/publish-exit-gate.sh --dry-run
-```
-
-Build, stage the unpublished packages to Artifact Registry
-(`https://us-npm.pkg.dev/oss-exit-gate-prod/otel-operations-js--npm/`), and
-upload the release manifest to GCS to trigger publication to npm:
-
-```bash
-bash scripts/publish-exit-gate.sh
-```
+   `beta`) to stage via `npx lerna publish from-package --yes` to Artifact
+   Registry (`https://us-npm.pkg.dev/oss-exit-gate-prod/otel-operations-js--npm/`)
+   and upload the release manifest to trigger publication to npm.
 
 ## Create tags for each package
 
